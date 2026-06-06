@@ -1,0 +1,205 @@
+[
+  {
+    "id": "conv_01",
+    "label": "Database choice — decision (links to seeded decision: PostgreSQL)",
+    "description": "Classic decision conversation — team picks a DB. Use to test detection + drafting.",
+    "expected": { "detected": true, "triggers_surfacing": true },
+    "messages": [
+      { "author": "alex", "content": "hey team, we need to pick a database this week. i'm leaning postgres but want to hear thoughts" },
+      { "author": "priya", "content": "mongo was my first instinct but our data is pretty relational. a lot of FK relationships" },
+      { "author": "sam", "content": "yeah agreed. mongo makes sense if we were storing docs but we're not really" },
+      { "author": "jordan", "content": "postgres also has way better transaction support. we need that for the payment flows" },
+      { "author": "alex", "content": "what about mysql? it's relational too" },
+      { "author": "priya", "content": "mysql works but postgres has better json support if we need it later, and the team knows it" },
+      { "author": "sam", "content": "also postgres has row-level security which we'll probably need for the multi-tenant stuff" },
+      { "author": "taylor", "content": "i'm fine with postgres. +1" },
+      { "author": "jordan", "content": "same, postgres it is" },
+      { "author": "alex", "content": "alright, we're going with postgres. priya can you set up the initial schema?" },
+      { "author": "priya", "content": "on it 👍" }
+    ]
+  },
+  {
+    "id": "conv_02",
+    "label": "Auth approach — decision (links to seeded decision: JWT)",
+    "description": "Team decides on JWT vs sessions. Use to test detection + surfacing.",
+    "expected": { "detected": true, "triggers_surfacing": true },
+    "messages": [
+      { "author": "sam", "content": "okay we need to settle auth today. sessions or JWT?" },
+      { "author": "priya", "content": "sessions are simpler to implement but they don't scale horizontally without a shared store" },
+      { "author": "alex", "content": "we're planning to run multiple instances so that's a problem" },
+      { "author": "jordan", "content": "JWT solves that — stateless, each instance can verify on its own" },
+      { "author": "sam", "content": "what's the token expiry plan though? long-lived JWTs are a security risk" },
+      { "author": "priya", "content": "15 min access token, 7 day refresh token. industry standard" },
+      { "author": "alex", "content": "that works. and if we need to revoke we blacklist the refresh token" },
+      { "author": "jordan", "content": "yep. i think JWT with that setup is the right call" },
+      { "author": "sam", "content": "agreed. let's go JWT. priya can you write up the spec?" },
+      { "author": "priya", "content": "sure, will have it ready by end of day" }
+    ]
+  },
+  {
+    "id": "conv_03",
+    "label": "Deployment — new decision (ECS vs K8s, no prior seeded decision)",
+    "description": "Team makes a fresh infra decision not yet in the log. Tests detection + drafting of a new decision.",
+    "expected": { "detected": true, "triggers_surfacing": false },
+    "messages": [
+      { "author": "alex", "content": "container orchestration time. kubernetes or ECS?" },
+      { "author": "jordan", "content": "k8s is powerful but honestly overkill for a 4-person team. the ops overhead is real" },
+      { "author": "sam", "content": "agreed. k8s makes sense at scale but right now it would slow us down" },
+      { "author": "priya", "content": "ECS is much simpler to manage. fargate means we don't even think about nodes" },
+      { "author": "alex", "content": "and it's aws-native so it integrates well with our existing setup" },
+      { "author": "taylor", "content": "i've run both. ECS is night and day easier for small teams" },
+      { "author": "jordan", "content": "let's do ECS then. we can revisit k8s if we need more advanced scheduling later" },
+      { "author": "alex", "content": "sounds good. ECS with fargate it is. sam can you get the task definitions drafted?" },
+      { "author": "sam", "content": "yeah will have a PR up by tomorrow" }
+    ]
+  },
+  {
+    "id": "conv_04",
+    "label": "CSS framework — new decision",
+    "description": "Frontend framework choice. Tests detection + drafting.",
+    "expected": { "detected": true, "triggers_surfacing": false },
+    "messages": [
+      { "author": "taylor", "content": "we need to pick a css approach before i go any further on the component library" },
+      { "author": "morgan", "content": "what are the options?" },
+      { "author": "taylor", "content": "tailwind, styled-components, css modules, or plain scss" },
+      { "author": "morgan", "content": "i've used tailwind on the last two projects. it's way faster once you know it" },
+      { "author": "alex", "content": "styled-components has the runtime overhead issue. better to avoid" },
+      { "author": "taylor", "content": "yeah that was my concern too. and css modules is fine but verbose" },
+      { "author": "jordan", "content": "tailwind keeps everything colocated which makes refactoring easier" },
+      { "author": "morgan", "content": "my vote is tailwind" },
+      { "author": "taylor", "content": "same. okay, tailwind it is. i'll set up the config now" },
+      { "author": "alex", "content": "👍 let's do it" }
+    ]
+  },
+  {
+    "id": "conv_05",
+    "label": "Re-debate: microservices (should trigger surfacing for monolith decision)",
+    "description": "Team starts re-debating architecture. Should trigger surfacing for the seeded monolith decision.",
+    "expected": { "detected": false, "triggers_surfacing": true },
+    "messages": [
+      { "author": "sam", "content": "random thought — should we reconsider microservices? the codebase is getting bigger" },
+      { "author": "jordan", "content": "i've been thinking about it too. auth and billing feel like natural service boundaries" },
+      { "author": "alex", "content": "the domain boundaries are a lot clearer now than they were 2 months ago" },
+      { "author": "priya", "content": "what would that even look like? rewrite or gradual extraction?" },
+      { "author": "sam", "content": "probably gradual. start with auth service since it's already pretty self-contained" },
+      { "author": "taylor", "content": "worth doing properly if we're going to do it" }
+    ]
+  },
+  {
+    "id": "conv_06",
+    "label": "Monitoring stack — new decision",
+    "description": "Team picks an observability stack.",
+    "expected": { "detected": true, "triggers_surfacing": false },
+    "messages": [
+      { "author": "jordan", "content": "we need proper monitoring before the beta launch. what are people thinking?" },
+      { "author": "sam", "content": "datadog is the gold standard but expensive. grafana + prometheus is free and powerful" },
+      { "author": "alex", "content": "new relic is another option. good APM" },
+      { "author": "priya", "content": "for our scale datadog feels like overkill cost-wise. grafana stack is solid" },
+      { "author": "jordan", "content": "we're on aws already, cloudwatch is also an option for the basics" },
+      { "author": "sam", "content": "cloudwatch is fine for infra metrics but the query language is rough for app-level stuff" },
+      { "author": "taylor", "content": "grafana + prometheus is what i'd go with. open source, great dashboards, lots of integrations" },
+      { "author": "jordan", "content": "agreed. let's go grafana and prometheus. i'll set it up this sprint" },
+      { "author": "alex", "content": "perfect, that works for me" }
+    ]
+  },
+  {
+    "id": "conv_07",
+    "label": "Sprint length — decision (links to seeded decision: 2-week sprints)",
+    "description": "Team revisits sprint cadence. Should trigger surfacing for the seeded sprint decision.",
+    "expected": { "detected": true, "triggers_surfacing": true },
+    "messages": [
+      { "author": "morgan", "content": "i want to revisit our sprint length. i feel like 2 weeks is too short for some of our bigger tickets" },
+      { "author": "alex", "content": "what are you thinking, 3 weeks?" },
+      { "author": "morgan", "content": "maybe. or we just get better at breaking down big tickets" },
+      { "author": "priya", "content": "i'd prefer to keep 2 weeks and break things down smaller. longer sprints make planning harder" },
+      { "author": "sam", "content": "the issue is ceremony overhead. stand-ups, retro, planning — it's a lot for one-week sprints" },
+      { "author": "morgan", "content": "yeah and two weeks already feels rushed for some stories" },
+      { "author": "jordan", "content": "what if we move bigger architectural work to a separate track and keep sprints for feature work?" },
+      { "author": "morgan", "content": "oh that's actually a good idea. keeps sprints predictable" },
+      { "author": "alex", "content": "let's try that. keep 2-week sprints, create a separate tech-debt/architecture track" },
+      { "author": "morgan", "content": "agreed, let's do it" }
+    ]
+  },
+  {
+    "id": "conv_08",
+    "label": "On-call rotation — new decision",
+    "description": "Team makes a new process decision around incident response.",
+    "expected": { "detected": true, "triggers_surfacing": false },
+    "messages": [
+      { "author": "sam", "content": "we need an on-call rotation before launch. right now it's just whoever notices first" },
+      { "author": "jordan", "content": "agreed. we need pagerduty or something similar" },
+      { "author": "alex", "content": "for 5 engineers that's 1 week on-call per 5 weeks. manageable" },
+      { "author": "priya", "content": "should we do a primary + secondary? in case primary is unavailable" },
+      { "author": "sam", "content": "good idea. primary gets the first page, secondary as backup after 10 min" },
+      { "author": "taylor", "content": "sounds reasonable. i'm fine with that structure" },
+      { "author": "jordan", "content": "let's go with weekly rotation, primary + secondary. i'll set up pagerduty" },
+      { "author": "alex", "content": "perfect. let's start the rotation next monday" },
+      { "author": "sam", "content": "agreed 👍" }
+    ]
+  },
+  {
+    "id": "conv_09",
+    "label": "Non-decision: standup update",
+    "description": "Regular standup — no decision. Tests false-positive prevention.",
+    "expected": { "detected": false, "triggers_surfacing": false },
+    "messages": [
+      { "author": "alex", "content": "morning everyone, quick async standup 👋" },
+      { "author": "alex", "content": "yesterday: finished the user settings page. today: starting on notifications. no blockers" },
+      { "author": "priya", "content": "yesterday: reviewed and merged 3 PRs, fixed the migration issue. today: working on the API rate limiter. blocker: waiting on jordan for the redis config" },
+      { "author": "jordan", "content": "on it priya, will push the redis config in the next hour" },
+      { "author": "taylor", "content": "yesterday: component library work. today: finishing the form components. no blockers" },
+      { "author": "sam", "content": "yesterday: k8s research (still leaning ECS tbh). today: writing the deployment docs" },
+      { "author": "morgan", "content": "yesterday: user interviews. today: updating the roadmap based on feedback. no blockers" }
+    ]
+  },
+  {
+    "id": "conv_10",
+    "label": "Non-decision: bug investigation",
+    "description": "Team investigating a production bug — no decision made. Tests false-positive prevention.",
+    "expected": { "detected": false, "triggers_surfacing": false },
+    "messages": [
+      { "author": "jordan", "content": "hey, we've got an issue — some users are seeing a 500 on the /reports endpoint" },
+      { "author": "priya", "content": "how many users? is it all users or specific ones?" },
+      { "author": "jordan", "content": "looking at the logs now, seems to be users with more than 500 records in their account" },
+      { "author": "sam", "content": "oh that might be the pagination bug i fixed last week, was it deployed?" },
+      { "author": "jordan", "content": "checking... no it wasn't. it's in the release branch but we haven't deployed since tuesday" },
+      { "author": "alex", "content": "can we hot-patch or should we fast-track the release?" },
+      { "author": "priya", "content": "let me look at the error first. one sec" },
+      { "author": "priya", "content": "yeah it's a timeout on the db query. not the pagination bug. different issue" },
+      { "author": "jordan", "content": "i'll add a query index and see if that helps. will update in 30 mins" },
+      { "author": "alex", "content": "thanks, keep us posted" }
+    ]
+  },
+  {
+    "id": "conv_11",
+    "label": "Non-decision: casual Friday",
+    "description": "Purely social conversation. Tests that the detector handles noise correctly.",
+    "expected": { "detected": false, "triggers_surfacing": false },
+    "messages": [
+      { "author": "taylor", "content": "friday vibes 🎉 who's got weekend plans?" },
+      { "author": "morgan", "content": "hiking if the weather holds up. fingers crossed" },
+      { "author": "sam", "content": "catching up on sleep lol. brutal week" },
+      { "author": "jordan", "content": "same. and maybe finally watching that show everyone's been talking about" },
+      { "author": "alex", "content": "which show?" },
+      { "author": "jordan", "content": "the new one on netflix, can't remember the name" },
+      { "author": "priya", "content": "oh i know the one. it's really good, watch it!" },
+      { "author": "taylor", "content": "have a good weekend everyone 👋" }
+    ]
+  },
+  {
+    "id": "conv_12",
+    "label": "Non-decision: feature announcement",
+    "description": "PM announcing a completed feature — no decision. Tests false-positive prevention.",
+    "expected": { "detected": false, "triggers_surfacing": false },
+    "messages": [
+      { "author": "morgan", "content": "🚀 just shipped: bulk export is now live for all paid users" },
+      { "author": "morgan", "content": "users can export up to 10,000 rows as csv or xlsx from any report view" },
+      { "author": "alex", "content": "nice work! that was on the roadmap forever" },
+      { "author": "taylor", "content": "the ui looks really clean too, good job morgan" },
+      { "author": "priya", "content": "solid. let me know if you see any issues on the backend side" },
+      { "author": "morgan", "content": "will do. keep an eye on the export job queue, first time we're running it at scale" },
+      { "author": "sam", "content": "redis queue should handle it, we load tested to 50 concurrent exports" },
+      { "author": "morgan", "content": "perfect, thanks everyone" }
+    ]
+  }
+]

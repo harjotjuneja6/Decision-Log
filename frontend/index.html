@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DecisionLog</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<header>
+  <h1>Decision<span>Log</span></h1>
+  <div id="channel-selector">
+    <label>Channel</label>
+    <select id="channel-select">
+      <option value="">Loading channels…</option>
+    </select>
+  </div>
+</header>
+
+<main>
+
+  <!-- ── Left: Chat Simulator ─────────────────────────────── -->
+  <div class="panel">
+    <div class="panel-header">
+      <h2>Chat Simulator</h2>
+      <p>Type a conversation — DecisionLog analyses it in real time</p>
+    </div>
+
+    <!-- Surfacing banner: appears when a related prior decision is found -->
+    <div id="surfacing-banner" class="hidden">
+      <div class="surfacing-label">⚡ Prior decision on this topic</div>
+      <div class="surfacing-text" id="surfacing-text"></div>
+      <div class="surfacing-actions">
+        <button class="btn btn-ghost btn-sm" id="surfacing-view-btn">View full record</button>
+        <button class="btn btn-ghost btn-sm" id="surfacing-dismiss-btn">Dismiss</button>
+      </div>
+    </div>
+
+    <div id="messages"></div>
+
+    <div class="chat-input-area">
+      <div class="author-row">
+        <label>Sending as</label>
+        <input id="author-input" type="text" value="alex" maxlength="20" />
+      </div>
+      <div class="input-row">
+        <textarea
+          id="message-input"
+          placeholder="Type a message and press Enter or Send…"
+          rows="1"
+        ></textarea>
+        <button class="btn btn-primary" id="send-btn">Send</button>
+      </div>
+      <div id="analysis-status"></div>
+    </div>
+
+    <div class="load-sample-row">
+      <label>Load sample</label>
+      <select id="sample-select">
+        <option value="">— pick a conversation —</option>
+      </select>
+      <button class="btn btn-ghost btn-sm" id="load-sample-btn">Load</button>
+      <button class="btn btn-ghost btn-sm" id="clear-btn">Clear</button>
+    </div>
+  </div>
+
+  <!-- ── Right: Decision Log + Search ─────────────────────── -->
+  <div class="panel right-panel">
+    <div class="panel-header">
+      <h2>Decision Log</h2>
+      <p>All confirmed decisions for this channel</p>
+    </div>
+
+    <div class="search-row">
+      <input id="search-input" type="text" placeholder="Search decisions… e.g. why did we choose PostgreSQL?" />
+      <button class="btn btn-primary btn-sm" id="search-btn">Search</button>
+      <button class="btn btn-ghost btn-sm" id="clear-search-btn">Clear</button>
+    </div>
+
+    <div id="decisions-list">
+      <div class="empty-state">No decisions yet.<br />Start a conversation on the left.</div>
+    </div>
+  </div>
+
+</main>
+
+<!-- ── Capture overlay: appears when a decision draft is ready ── -->
+<div id="capture-overlay" class="hidden">
+  <div class="capture-modal">
+    <div class="capture-header">
+      <h3>Decision detected — confirm or edit</h3>
+      <span class="capture-badge" id="capture-confidence-badge">0%</span>
+    </div>
+    <div class="capture-body">
+      <div class="capture-field">
+        <label>Decision</label>
+        <input id="cap-decision" type="text" />
+      </div>
+      <div class="capture-field">
+        <label>Context</label>
+        <textarea id="cap-context" rows="2"></textarea>
+      </div>
+      <div class="capture-field">
+        <label>Alternatives considered (comma-separated)</label>
+        <input id="cap-alternatives" type="text" />
+      </div>
+      <div class="capture-field">
+        <label>Rationale</label>
+        <textarea id="cap-rationale" rows="2"></textarea>
+      </div>
+      <div class="capture-field">
+        <label>Owner</label>
+        <input id="cap-owner" type="text" />
+      </div>
+    </div>
+    <div class="capture-actions">
+      <button class="btn btn-danger"   id="cap-dismiss-btn">Not a decision</button>
+      <button class="btn btn-success"  id="cap-confirm-btn">Save decision</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js?v=2"></script>
+</body>
+</html>
