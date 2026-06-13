@@ -1,14 +1,17 @@
 import os
 from datetime import datetime
+from pathlib import Path
 from typing import List, Optional
 from uuid import uuid4
 
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from sqlalchemy.orm import Session
 
 from database import get_db, init_db
+from seed import seed
 from llm.factory import get_llm
 from models import Channel, Decision
 from schemas import (
@@ -42,6 +45,12 @@ app.add_middleware(
 @app.on_event("startup")
 def startup():
     init_db()
+    seed()
+
+
+@app.get("/health")
+def health():
+    return {"status": "ok"}
 
 
 # ---------------------------------------------------------------------------
@@ -255,3 +264,12 @@ def _to_dict(d: Decision) -> dict:
         "created_at": d.created_at.isoformat() if d.created_at else None,
         "confirmed_at": d.confirmed_at.isoformat() if d.confirmed_at else None,
     }
+
+# ---------------------------------------------------------------------------
+# Frontend (production: single Render URL serves UI + API)
+# ---------------------------------------------------------------------------
+
+ROOT = Path(__file__).resolve().parent.parent
+FRONTEND = ROOT / "frontend"
+if FRONTEND.is_dir():
+    app.mount("/", StaticFiles(directory=str(FRONTEND), html=True), name="frontend")

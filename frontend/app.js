@@ -3,7 +3,11 @@
 //  All API calls go to the FastAPI backend at API_BASE.
 // ─────────────────────────────────────────────────────────────
 
-const API_BASE = "http://localhost:8000";
+// Local dev: frontend :3000, backend :8000. Deployed (Render): same origin.
+const API_BASE =
+  window.location.hostname === "localhost" && window.location.port === "3000"
+    ? "http://localhost:8000"
+    : window.location.origin;
 
 // ── State ─────────────────────────────────────────────────────
 let currentChannelId = null;
